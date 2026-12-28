@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeqBeat — Live Session &amp; Arrangement Workstation for macOS</title>
+  <meta name="description" content="Sample-accurate Rust audio engine with a native SwiftUI and Metal interface for macOS. AUv2 hosting, zero-allocation audio callback, PDC, live performance workflow.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0d10;
+      --surface: rgba(24, 26, 32, 0.86);
+      --surface-2: rgba(34, 37, 45, 0.9);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(248, 168, 52, 0.45);
+      --text: #eceef2;
+      --muted: #a4abb8;
+      --accent: #f8a834;
+      --play: #4ade80;
+      --solo: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(248, 168, 52, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 90%, rgba(96, 165, 250, 0.08), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(248, 168, 52, 0.12);
+      border: 1px solid rgba(248, 168, 52, 0.30);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .lead {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1.06rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .btn:hover { border-color: var(--border-hover); text-decoration: none; transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn.primary:hover { filter: brightness(1.06); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .metric .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .section-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card h3 { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .diagram img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .diagram figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+
+    .code-box {
+      background: #0f1115;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      color: #d7dce5;
+    }
+    .docs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="badge">macOS 14+ &middot; Rust Engine &middot; SwiftUI + Metal</span>
+      <h1>SeqBeat</h1>
+      <p class="lead">
+        A fast, deterministic Session and Arrangement workstation for live electronic sets and Audio Unit hosting.
+        Sample-accurate MIDI, zero-allocation audio callback, full PDC across pre/post-fader and return chains,
+        and a customizable dark studio interface.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="manual/SeqBeat-Manual-EN.md">Manual (EN)</a>
+        <a class="btn" href="manual/SeqBeat-Manual-IT.md">Manuale (IT)</a>
+        <a class="btn" href="https://github.com/fabriziosalmi/seqbeat">GitHub Repository</a>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="Measured parity benchmark">
+      <div class="metric">
+        <div class="label">CPU Average</div>
+        <div class="val">5.2%</div>
+        <div class="sub">13 tracks + 2 returns @ 170 BPM</div>
+      </div>
+      <div class="metric">
+        <div class="label">Master Limiter Peak</div>
+        <div class="val">-0.300 dBFS</div>
+        <div class="sub">0 NaN / Inf across 4 s stress run</div>
+      </div>
+      <div class="metric">
+        <div class="label">Aligned PDC</div>
+        <div class="val">6.69 ms</div>
+        <div class="sub">321 frames @ 48 kHz, clamped=false</div>
+      </div>
+      <div class="metric">
+        <div class="label">RT Callback Heap</div>
+        <div class="val">0 allocs</div>
+        <div class="sub">Verified by rt_alloc integration test</div>
+      </div>
+    </section>
+
+    <figure class="diagram">
+      <img src="manual/diagrams/signal-flow-en.svg" alt="SeqBeat Signal Flow diagram">
+      <figcaption>Signal path from MIDI/Audio clips through FX chains, PDC-aligned sends/returns, Cue Out 3-4, and Master Freeze/Limiter.</figcaption>
+    </figure>
+
+    <section>
+      <h2 class="section-title">Key Capabilities</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Live Session &amp; Arrangement</h3>
+          <p>Up to 16 tracks, 8 return tracks, 512 scenes, 256 arrangement clips per track. Metal timeline with left/right trimming, Follow Actions (Next, Prev, First, Stop, Any, Again), and global quantization.</p>
+        </div>
+        <div class="card">
+          <h3>Skins, Knob Styles &amp; Auto-Hide</h3>
+          <p>4 live skins (Dark Studio, High Contrast Stage, Classic Warm, Slate Blue), 3 knob styles (Arc, Filled Cap, Dot Ring), strip widths (Compact/Normal/Wide), and granular toggles for I/O, Pan, Sends, Returns, and Meters.</p>
+        </div>
+        <div class="card">
+          <h3>Stage Mode &amp; Performance A/B</h3>
+          <p>Full-screen Stage Overlay (Cmd+Shift+P), Stage Lock (Cmd+L), A/B Parameter Crossfader, Master Freeze buffer (16 s with click-free crossfade), Pre-Flight Check, and self-contained Stage Bundle export.</p>
+        </div>
+        <div class="card">
+          <h3>Built-in DSP &amp; AUv2 Hosting</h3>
+          <p>Drum Synth, 5 MIDI FX (Arpeggiator, Chord, Scale, Note Length, Velocity), and stock Audio FX including EQ Eight, EQ Three, Compressor, Multiband Dynamics, Saturator, Drum Buss, Delay, Reverb, AutoFilter, and True Peak Limiter.</p>
+        </div>
+        <div class="card">
+          <h3>PDC &amp; Solo-as-Cue</h3>
+          <p>Delay compensation across direct paths, pre-fader sends, post-fader sends, and forward-only return-to-return chains. Optional Cue Out 3-4 routes soloed tracks for headphone pre-listening.</p>
+        </div>
+        <div class="card">
+          <h3>MIDI Learn &amp; Feedback</h3>
+          <p>CoreMIDI mapping for mixer, sends, scenes, transport, crossfader, and devices with throttled LED feedback and echo-loop suppression. Saved directly inside the project file.</p>
+        </div>
+      </div>
+    </section>
+
+    <figure class="diagram">
+      <img src="manual/diagrams/pdc-returns-en.svg" alt="SeqBeat PDC and Return Chain Alignment diagram">
+      <figcaption>Every track, pre-fader tap, and forward-chained return reaches the Master mix aligned at T + R frames.</figcaption>
+    </figure>
+
+    <section>
+      <h2 class="section-title">Build from Source</h2>
+      <div class="code-box">make test &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Rust engine tests (including rt_alloc)<br>make parity &nbsp;&nbsp;&nbsp;# Offline 13-track stress &amp; latency benchmark<br>make app &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Build build/SeqBeat.app (macOS 14+, Swift 6, Rust)<br>make dmg &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Package build/SeqBeat.dmg</div>
+    </section>
+
+    <footer>
+      SeqBeat &middot; Built by Fabrizio Salmi &middot; Documentation available in English and Italian.
+    </footer>
+  </main>
+</body>
+</html>

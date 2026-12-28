@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
+  <rect width="920" height="220" rx="10" fill="#131519"/>
+  <text x="28" y="34" fill="#f5f6f8" font-size="16" font-weight="700">Compensazione Latenza e Catene Return (PDC)</text>
+  <text x="28" y="54" fill="#9aa1ad" font-size="11">Ogni percorso diretto, pre-fader, post-fader e return→return arriva al Master allineato a T + R frame</text>
+
+  <rect x="28" y="78" width="210" height="44" rx="6" fill="#21242b" stroke="#4ade80" stroke-width="1.4"/>
+  <text x="133" y="105" text-anchor="middle" fill="#f5f6f8" font-size="11" font-weight="600">Traccia t (latenza lt) → + (T − lt)</text>
+
+  <rect x="28" y="142" width="210" height="44" rx="6" fill="#21242b" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="133" y="169" text-anchor="middle" fill="#f5f6f8" font-size="11" font-weight="600">Tap Pre-Fader → pdc_pre[t] (T − lt)</text>
+
+  <line x1="238" y1="100" x2="310" y2="100" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="238" y1="164" x2="310" y2="164" stroke="#38bdf8" stroke-width="1.8"/>
+
+  <rect x="310" y="78" width="250" height="44" rx="6" fill="#21242b" stroke="#e5e7eb" stroke-width="1.2"/>
+  <text x="435" y="105" text-anchor="middle" fill="#f5f6f8" font-size="11" font-weight="600">Percorso diretto: + R (latenza max catena)</text>
+
+  <rect x="310" y="142" width="250" height="44" rx="6" fill="#211d2c" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="435" y="169" text-anchor="middle" fill="#ddd6fe" font-size="11" font-weight="600">Return j: ret_in[j] + lr[j] → R − (entry[j]+lr[j])</text>
+
+  <line x1="560" y1="100" x2="650" y2="124" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="560" y1="164" x2="650" y2="140" stroke="#a78bfa" stroke-width="2"/>
+
+  <rect x="650" y="96" width="240" height="72" rx="8" fill="#2a2117" stroke="#f59e0b" stroke-width="2"/>
+  <text x="770" y="126" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="700">Master Mix (allineato T + R)</text>
+  <text x="770" y="148" text-anchor="middle" fill="#d1d5db" font-size="10">Verificato: 321 frame (6.69 ms) @ 48 kHz</text>
+</svg>
