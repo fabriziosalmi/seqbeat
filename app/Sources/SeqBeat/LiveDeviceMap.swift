@@ -155,7 +155,7 @@ enum LiveDeviceMap {
         var m = MappedDevice(effect: "EQ Three")
         for (i, (gain, on)) in [("GainLo", "LowOn"), ("GainMid", "MidOn"), ("GainHi", "HighOn")].enumerated() {
             let g = p.gainDb(gain) ?? 0
-            m.values[i] = (p.bool(on) ?? true) && g > -69.9 ? Float(g) : -70
+            m.values[i] = (p.bool(on) ?? true) && g > -69.9 ? Float(g) : -60
         }
         if let f = p.freqHz("FreqLo") { m.values[3] = Float(f) }
         if let f = p.freqHz("FreqHi") { m.values[4] = Float(f) }
