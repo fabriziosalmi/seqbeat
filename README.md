@@ -12,6 +12,7 @@ Requirements: macOS 14 or later, a Rust toolchain, Swift 6 (Xcode command line t
 |-------------|-----------------------------------------------------------------|
 | `make test` | Engine tests, including the zero-allocation audio callback test |
 | `make app`  | Builds `build/SeqBeat.app` (ad-hoc signed)                      |
+| `make selftest` | Runs the app's self tests (Live device mapping, undo, MIDI effects) and checks their results |
 | `make run`  | Builds and opens the app                                        |
 | `make dmg`  | Builds `build/SeqBeat.dmg` with the app and an Applications link |
 | `make probe`| Renders an installed Audio Unit offline and reports timing      |

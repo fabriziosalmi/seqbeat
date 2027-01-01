@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: macos-14
-    timeout-minutes: 25
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -47,3 +47,9 @@ jobs:
 
       - name: Build macOS app bundle
         run: make app
+
+      - name: Audio devices on the runner
+        run: system_profiler SPAudioDataType || true
+
+      - name: App self tests (state.json checked, not the exit code)
+        run: python3 -I scripts/selftest.py
