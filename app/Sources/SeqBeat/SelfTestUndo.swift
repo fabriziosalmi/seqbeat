@@ -130,6 +130,15 @@ enum SelfTestUndo {
         RunLoop.main.run(until: Date().addingTimeInterval(0.15))
     }
 
+    /// The window's edited mark, once it shows `dirty` or after 1.5 s. The mark follows
+    /// isDirty through a SwiftUI onChange, which a nested run loop delivers late at times.
+    private static func windowEdited(matching dirty: Bool) -> Bool {
+        let edited = { NSApp.windows.contains { $0.isVisible && $0.isDocumentEdited } }
+        let end = Date().addingTimeInterval(1.5)
+        repeat { settle() } while edited() != dirty && Date() < end
+        return edited()
+    }
+
     /// Moves the first parameter of an Audio Unit to another value. Returns a description.
     private static func moveFirstParameter(_ u: AudioUnit) -> String {
         var size: UInt32 = 0
@@ -294,12 +303,10 @@ enum SelfTestUndo {
         var d: [String: Bool] = [:]
         g(p) { p.setBpm(150) }
         d["after_change"] = p.isDirty
-        settle()
-        d["window_edited_after_change"] = NSApp.windows.contains { $0.isVisible && $0.isDocumentEdited }
+        d["window_edited_after_change"] = windowEdited(matching: p.isDirty)
         try? p.save(to: file)
         d["after_save"] = p.isDirty
-        settle()
-        d["window_edited_after_save"] = NSApp.windows.contains { $0.isVisible && $0.isDocumentEdited }
+        d["window_edited_after_save"] = windowEdited(matching: p.isDirty)
         g(p) { p.setBpm(151) }
         d["after_change_2"] = p.isDirty
         p.undo()

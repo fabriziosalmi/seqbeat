@@ -4,7 +4,7 @@ DMG      := build/SeqBeat.dmg
 BIN      := app/.build/release/SeqBeat
 ENGINE   := engine/target/release/libseqbeat_engine.a
 
-.PHONY: all engine test app run dmg icon probe parity licenses clean
+.PHONY: all engine test app selftest run dmg icon probe parity licenses clean
 
 all: app
 
@@ -26,6 +26,11 @@ app: engine
 	cp app/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns
 	cp LICENSE THIRD_PARTY_LICENSES.txt $(APP)/Contents/Resources/
 	codesign --force --sign - $(APP)
+
+# Runs the app's self tests (livemap, undo, midifx) and checks each state.json: the app
+# itself always quits with status 0, the verdict is in scripts/selftest.py.
+selftest: app
+	python3 -I scripts/selftest.py
 
 run: app
 	open $(APP)

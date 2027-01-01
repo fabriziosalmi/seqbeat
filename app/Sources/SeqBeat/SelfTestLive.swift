@@ -250,9 +250,10 @@ enum SelfTestLive {
     /// them, or when the wait runs out.
     private static func waitForAttacks(_ p: Project, _ t0: Date, _ then: @escaping @MainActor (Double) -> Void) {
         let limit = Double(ProcessInfo.processInfo.environment["SEQBEAT_SELFTEST_WAIT"] ?? "") ?? 900
-        let waiting = p.tracks.flatMap { $0.clips.compactMap { $0 } }.filter {
-            ($0.region?.beats?.preserve == ClipRegion.Beats.transients || $0.region?.stretched == true)
-                && $0.sample != nil && $0.sample?.onsets == nil
+        let clips: [ClipModel] = p.tracks.flatMap { $0.clips.compactMap { $0 } }
+        let waiting = clips.filter { (c: ClipModel) -> Bool in
+            let sliced: Bool = c.region?.beats?.preserve == ClipRegion.Beats.transients || c.region?.stretched == true
+            return sliced && c.sample != nil && c.sample?.onsets == nil
         }
         let waited = Date().timeIntervalSince(t0)
         if waiting.isEmpty || waited > limit { return then((waited * 10).rounded() / 10) }
