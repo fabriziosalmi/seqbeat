@@ -64,8 +64,12 @@ struct ClipRegion: Equatable, Codable {
     /// True when the file plays at its own speed everywhere at `bpm` (every warp segment
     /// within `tolerance` of it): there is nothing to slice or re-pitch.
     func atTempo(bpm: Double, tolerance: Double = 0.0005) -> Bool {
-        zip(warp, warp.dropFirst()).allSatisfy { a, b in
-            b.tick > a.tick && abs((b.sec - a.sec) / (b.tick - a.tick) * bpm / 60 * Double(PPQ) - 1) < tolerance
+        // Typed steps: Swift 6.1 cannot type-check this as one expression in reasonable time.
+        let ticksPerSecond: Double = bpm / 60 * Double(PPQ)
+        return zip(warp, warp.dropFirst()).allSatisfy { (a: WarpPoint, b: WarpPoint) -> Bool in
+            guard b.tick > a.tick else { return false }
+            let speed: Double = (b.sec - a.sec) / (b.tick - a.tick) * ticksPerSecond
+            return abs(speed - 1) < tolerance
         }
     }
 
